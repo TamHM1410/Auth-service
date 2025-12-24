@@ -16,7 +16,7 @@
 
     <!-- ================= PROJECT INFO ================= -->
     <groupId>com.example</groupId>
-    <artifactId>pet-project-spring-boot</artifactId>
+    <artifactId>AuthService</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>pet-project-spring-boot</name>
     <description>Pet project with Spring Boot 3  Java 21</description>
@@ -152,6 +152,13 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <!-- ===== Send grid email ===== -->
+
+        <dependency>
+            <groupId>com.sendgrid</groupId>
+            <artifactId>sendgrid-java</artifactId>
+            <version>4.10.3</version>
         </dependency>
 
 

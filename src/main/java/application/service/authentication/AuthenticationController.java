@@ -1,7 +1,7 @@
-package application.authentication;
+package application.service.authentication;
 
 
-import application.authentication.data.AuthenticationRequest;
+import application.service.authentication.dto.AuthenticationRequest;
 import application.user.UserEntity;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController()
 @AllArgsConstructor
 public class AuthenticationController {
-    private final AuthenticationService authenticationService;
+    private final AuthenticationServiceImp authenticationService;
     @PostMapping("/auth/signIn")
     public ResponseEntity<?> signIn(@RequestBody AuthenticationRequest authenticationRequest) {
 

@@ -1,4 +1,4 @@
-package application.authentication.data;
+package application.service.authentication.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;

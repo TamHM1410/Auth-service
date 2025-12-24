@@ -1,0 +1,18 @@
+syntax = "proto3";
+package config;
+option java_package = "application.proto";
+option java_multiple_files = true;
+option java_outer_classname = "TestConfigProto";
+
+
+service ConfigService {
+  rpc GetConfig (ConfigRequest) returns (ConfigResponse) {}
+}
+
+message ConfigRequest {
+  string appName = 1;
+}
+
+message ConfigResponse {
+  string configValue = 1;
+}

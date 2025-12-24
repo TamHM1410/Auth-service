@@ -1,11 +1,12 @@
-package application.authentication;
+package application.service.authentication;
 
-import application.authentication.data.AuthenticationRequest;
+import application.service.authentication.dto.AuthenticationRequest;
 import application.cache.RedisKeyTypes;
 import application.cache.RedisStoreRepository;
 import application.cache.manager.RedisKeyManager;
 import application.config.exception.CustomException;
 import application.config.security.JwtTokenUtils;
+import application.service.authentication.dto.AuthenticationResponse;
 import application.user.UserAccountStatus;
 import application.user.UserEntity;
 import application.user.UserRepository;
@@ -13,7 +14,6 @@ import application.userAuth.UserAuthService;
 import io.jsonwebtoken.Claims;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -21,14 +21,14 @@ import java.util.Map;
 
 @Service
 @AllArgsConstructor
-public class AuthenticationService {
+public class AuthenticationServiceImp implements  AuthService{
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder bCryptPasswordEncoder=new BCryptPasswordEncoder();
     private final JwtTokenUtils jwtTokenUtils;
     private final RedisStoreRepository redisStoreRepository;
     private final UserAuthService userAuthService;
-
-    public Map<String,Object> signIn(AuthenticationRequest authenticationRequest) {
+    @Override
+    public AuthenticationResponse signIn(AuthenticationRequest authenticationRequest) {
         try{
             if(authenticationRequest.getUsername()==null || authenticationRequest.getPassword()==null){
                 throw  new CustomException(401,"Invalid username or password");
@@ -42,9 +42,7 @@ public class AuthenticationService {
 
             if(userEntity.getStatus()== UserAccountStatus.INACTIVE){
                 throw  new CustomException(403,"This account has been blocked");
-
-
-            }
+           }
 
             if(!bCryptPasswordEncoder.matches(authenticationRequest.getPassword(),userEntity.getPassword())){
                 throw  new CustomException(403,"Invalid password");
@@ -52,9 +50,9 @@ public class AuthenticationService {
 
             String token= jwtTokenUtils.generateToken(userEntity);
 
-            Map<String,Object> returnedData = new HashMap<>();
-            returnedData.put("username",userEntity.getUsername());
-            returnedData.put("token",token);
+            AuthenticationResponse returnedData =new AuthenticationResponse();
+            returnedData.setToken(token);
+            returnedData.setUsername(userEntity.getUsername());
 
             //#region store to redis
             String key=RedisKeyManager.detailKey(RedisKeyTypes.USER_DETAIL.toString(),userEntity.getId());
@@ -72,7 +70,8 @@ public class AuthenticationService {
 
     }
 
-    public UserEntity signUp(AuthenticationRequest authenticationRequest) {
+     @Override
+     public UserEntity signUp(AuthenticationRequest authenticationRequest) {
     try{
         if(authenticationRequest.getUsername()==null || authenticationRequest.getPassword()==null){
             throw  new RuntimeException("Invalid username or password");
@@ -94,7 +93,7 @@ public class AuthenticationService {
     }
     return  null;
     }
-
+    @Override
     public void signOut(String token) {
         if(token==null){
             throw  new RuntimeException("Invalid token");
@@ -113,5 +112,7 @@ public class AuthenticationService {
 
 
     }
+
+
 
 }
